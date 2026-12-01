@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Little Love Letter</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* ===== Design tokens (shared by the UI and by the one-and-only bear) ===== */
+:root{--pink:#ffc8dd;--baby:#ffe1ec;--cream:#fff6e9;--peach:#ffd9c0;--fur:#c98f66;--brown:#a1694a;--brown2:#7a4a32;
+--ink:#5a3a2c;--card:#fffaf5;--bg1:#ffe1ec;--bg2:#fff1e2;--accent:#d6457a;--paper:#fff6e9;--paper-ink:#5a3a2c;
+--ui:"Nunito",system-ui,sans-serif;--hand:"Caveat","Segoe Script",cursive;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#3a2230;--bg2:#2b1a22;--card:#4a2e3b;--ink:#ffe9ef;--accent:#ff8fb3}}
+:root[data-theme="dark"]{--bg1:#3a2230;--bg2:#2b1a22;--card:#4a2e3b;--ink:#ffe9ef;--accent:#ff8fb3}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;font-family:var(--ui);color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));display:flex;flex-direction:column;overflow-x:hidden}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:1rem}
+.screen{display:none;flex-direction:column;align-items:center;text-align:center;gap:.9rem;width:100%;max-width:480px}
+.screen.on{display:flex;animation:in .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+h1,h2{margin:0;line-height:1.2}h1{font-size:clamp(1.7rem,7vw,2.3rem)}h2{font-size:1.5rem}
+p{margin:.3rem 0;line-height:1.55}
+.card{background:var(--card);border-radius:28px;padding:1.4rem;width:100%;box-shadow:0 12px 32px rgba(201,111,140,.28)}
+.big{font-size:1.25rem;font-weight:800}
+footer{text-align:center;padding:.8rem;font-size:.85rem;opacity:.8}
+/* ===== Buttons ===== */
+.btn{font:inherit;font-weight:800;border:0;border-radius:999px;padding:.8em 1.5em;cursor:pointer;color:#fff;background:linear-gradient(135deg,#e85a8c,#d6457a);box-shadow:0 6px 0 #b3345f;transition:transform .2s,box-shadow .2s;font-size:calc(1rem*var(--g,1))}
+.btn:hover{transform:translateY(-2px) scale(1.04)}.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b3345f}
+.btn.soft{background:var(--peach);color:var(--brown2);box-shadow:0 6px 0 #e8b08c}.btn.soft:active{box-shadow:0 2px 0 #e8b08c}
+.btn:focus-visible,input:focus-visible,.env:focus-visible,.music:focus-visible{outline:3px solid #7a4a32;outline-offset:3px}
+.btns{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;align-items:center;margin-top:.8rem}
+input{font:inherit;width:100%;padding:.8em 1em;border-radius:18px;border:2px solid var(--pink);background:#fff;color:#5a3a2c;text-align:center}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.hint{color:var(--accent);font-weight:800;min-height:1.4em}
+.bubble{min-height:3.2em;font-weight:800;color:var(--accent)}
+/* ===== THE BEAR: one SVG, many moods ===== */
+.bear{width:min(52vw,210px);transform:scale(var(--s,1));transition:transform .6s}
+.bear.sm{width:110px}
+.bear svg{width:100%;height:auto;overflow:visible;animation:float 3.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.bear svg *{transition:transform .5s}
+.ear,.head{transform-box:fill-box;transform-origin:center}
+.m,.eo,.ea,.ep,.bs,.bc,.tears,.ih,.if,.hand{display:none}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.mh{opacity:0;animation:mh 7s infinite}@keyframes mh{0%,70%{opacity:0;transform:translateY(0)}80%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+svg:is([data-mood=happy],[data-mood=love],[data-mood=confused],[data-mood=sad],[data-mood=upset]) .eo,
+svg[data-mood=joy] .ea,svg[data-mood=puppy] .ep,svg[data-mood=love] .ea{display:block}
+svg[data-mood=love] .eo{display:none}
+svg[data-mood=happy] .m-h,svg[data-mood=confused] .m-c,svg[data-mood=sad] .m-s,svg[data-mood=upset] .m-u,svg[data-mood=puppy] .m-p,svg:is([data-mood=joy],[data-mood=love]) .m-o{display:block}
+svg[data-mood=confused] .bc,svg:is([data-mood=sad],[data-mood=upset],[data-mood=puppy]) .bs{display:block}
+svg:is([data-mood=sad],[data-mood=upset],[data-mood=puppy]) .tears{display:block}
+svg[data-hold=heart] .ih,svg[data-hold=flower] .if,svg[data-hold] .hand{display:block}
+svg[data-mood=sad] .el,svg[data-mood=puppy] .el{transform:rotate(-30deg) translateY(10px)}
+svg[data-mood=sad] .er,svg[data-mood=puppy] .er{transform:rotate(30deg) translateY(10px)}
+svg[data-mood=upset] .el{transform:rotate(-48deg) translateY(16px)}svg[data-mood=upset] .er{transform:rotate(48deg) translateY(16px)}
+svg:is([data-mood=sad],[data-mood=upset],[data-mood=puppy]) .head{transform:translateY(8px) rotate(-2deg)}
+svg[data-mood=confused] .head{transform:rotate(7deg)}
+svg[data-mood=love] .bl,svg[data-mood=joy] .bl{opacity:.9}
+.tears path{animation:drip 1.6s infinite}.tears path+path{animation-delay:.6s}
+@keyframes drip{0%{transform:translateY(-4px);opacity:0}30%{opacity:1}100%{transform:translateY(24px);opacity:0}}
+svg[data-mood=joy]{animation:jump .7s ease-in-out infinite}
+@keyframes jump{0%,100%{transform:translateY(0)}45%{transform:translateY(-34px) rotate(-3deg)}}
+/* ===== Loading, floating hearts, confetti, music ===== */
+#loading{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:linear-gradient(160deg,var(--bg1),var(--bg2));font-weight:800;transition:opacity .6s}
+#loading.off{opacity:0;pointer-events:none}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.fl{position:absolute;bottom:-40px;animation:rise linear forwards;opacity:.55}
+@keyframes rise{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+.pop{position:fixed;font-size:1.3rem;pointer-events:none;z-index:60;animation:pop .8s forwards}
+@keyframes pop{to{transform:translate(var(--x),-60px) scale(1.6);opacity:0}}
+.cf{position:absolute;top:-20px;width:10px;height:14px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(720deg)}}
+.music{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:40;border:0;border-radius:999px;background:var(--card);color:var(--ink);padding:.55em .9em;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.15);display:flex;gap:.5em;align-items:center}
+.bars{display:flex;gap:2px;align-items:end;height:14px}.bars i{width:3px;height:4px;background:var(--accent);border-radius:2px}
+.music.on .bars i{animation:eq .8s infinite ease-in-out}.music.on .bars i:nth-child(2){animation-delay:.2s}.music.on .bars i:nth-child(3){animation-delay:.4s}
+@keyframes eq{50%{height:14px}}
+/* ===== Envelope ===== */
+.env{position:relative;width:min(80vw,290px);aspect-ratio:3/2;cursor:pointer;animation:float 3.5s ease-in-out infinite;perspective:700px}
+.env>div{position:absolute;inset:0;border-radius:10px}
+.e-back{background:#f6a9c4}.e-paper{background:var(--paper);inset:8% 6% 8%!important;transition:transform .9s .5s}
+.e-front{background:#ffb8d0;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.e-flap{background:#ff9fc0;clip-path:polygon(0 0,100% 0,50% 62%);transform-origin:top;transition:transform .7s;z-index:2}
+.seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:#c93a68;color:#fff;display:grid;place-items:center;font-size:1.4rem;z-index:3;box-shadow:0 3px 8px rgba(0,0,0,.3);transition:opacity .3s}
+.env.open .e-flap{transform:rotateX(180deg);z-index:0}.env.open .seal{opacity:0}.env.open .e-paper{transform:translateY(-45%)}
+/* ===== Letter ===== */
+.letter{background:var(--paper);color:var(--paper-ink);border-radius:8px;padding:1.4rem 1.2rem;width:100%;text-align:left;box-shadow:0 12px 30px rgba(120,70,50,.3);background-image:repeating-linear-gradient(transparent 0 33px,#f3dcc8 33px 34px)}
+#typed{font-family:var(--hand);font-size:clamp(1.35rem,5.4vw,1.7rem);line-height:34px;white-space:pre-wrap;min-height:6em}
+#typed.typing::after{content:"♥";color:#d6457a;animation:blink2 .7s infinite}@keyframes blink2{50%{opacity:0}}
+.hidden{display:none!important}
+.secret{font-family:var(--hand);font-size:1.7rem;color:var(--accent);animation:in .8s}
+.plan{display:grid;gap:.6rem;text-align:left}.plan label{font-weight:800;font-size:.9rem}
+.ticket{background:var(--peach);color:#5a3a2c;border-radius:20px;padding:1rem;border:2px dashed #d99a78;font-weight:800;animation:in .6s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="fx" aria-hidden="true"></div>
+<button class="music" id="music" aria-pressed="false" aria-label="Toggle background music"><span aria-hidden="true">🎵</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
+
+<div id="loading"><div class="bear sm" id="b-load"></div><div>Preparing a little surprise for you...</div></div>
+
+<main>
+  <!-- 1. Welcome -->
+  <section class="screen" id="s-welcome">
+    <div class="bear" id="b-welcome"></div>
+    <h1>Hello, Beautiful! 💗</h1>
+    <p>I made something special just for you.</p>
+    <p>Before we begin, may I know your name?</p>
+    <input id="name" type="text" maxlength="30" placeholder="Your name" autocomplete="given-name" aria-label="Your name">
+    <div class="hint" id="hint" aria-live="polite"></div>
+    <button class="btn" id="open">Open Your Letter 💌</button>
+  </section>
+
+  <!-- 2. Invitation + interactive bear -->
+  <section class="screen" id="s-invite">
+    <div class="bear" id="b-invite"></div>
+    <div class="card">
+      <h2 id="inv-title"></h2>
+      <p>I have a little question for you...</p>
+      <p class="big">Would you like to go on a date with me? 🧸💗</p>
+      <p>I want to spend a special day with you, make beautiful memories, laugh together, and enjoy every little moment.</p>
+      <p class="bubble" id="bubble" aria-live="polite"></p>
+      <div class="btns"><button class="btn" id="yes">YES! 💗</button><button class="btn soft" id="no">NO 🥺</button></div>
+    </div>
+  </section>
+
+  <!-- 3. Celebration -->
+  <section class="screen" id="s-party">
+    <div class="bear" id="b-party"></div>
+    <h1>YAAAAAY! SHE SAID YES! 💗</h1>
+    <button class="btn" id="to-env">Open the envelope 💌</button>
+  </section>
+
+  <!-- 4. Envelope -->
+  <section class="screen" id="s-env">
+    <div class="bear sm" id="b-env"></div>
+    <p class="big">A letter for you…</p>
+    <div class="env" id="env" role="button" tabindex="0" aria-label="Open the envelope">
+      <div class="e-back"></div><div class="e-paper"></div><div class="e-front"></div><div class="e-flap"></div><div class="seal">♥</div>
+    </div>
+    <p>Tap the heart to open it</p>
+  </section>
+
+  <!-- 5. Letter, secret, date planner, replay -->
+  <section class="screen" id="s-letter">
+    <div class="letter"><div id="typed" aria-live="polite"></div></div>
+    <button class="btn soft" id="skip">Show it all</button>
+    <div class="bear sm" id="b-letter"></div>
+    <div class="btns hidden" id="after"><button class="btn" id="more">One More Surprise? 💗</button></div>
+    <div class="hidden" id="final" style="width:100%">
+      <p class="secret">You’re my favorite person, and I’d choose you over and over again.</p>
+      <div class="card plan" style="margin-top:1rem">
+        <h2>Let’s plan our date 🗓️</h2>
+        <label for="d-date">Date</label><input id="d-date" type="date">
+        <label for="d-time">Time</label><input id="d-time" type="time">
+        <label for="d-place">Location</label><input id="d-place" type="text" maxlength="60" placeholder="Somewhere special">
+        <button class="btn" id="save">Save our date 💗</button>
+        <div class="ticket hidden" id="ticket"></div>
+      </div>
+      <div class="btns"><button class="btn soft" id="replay">Replay 🔁</button></div>
+    </div>
+  </section>
+</main>
+<footer>Made with love, just for you. ❤️</footer>
+
+<script>
+/* ===== Utilities ===== */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const fx = $("#fx"), state = { name: "", no: 0 }, timers = [];
+const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+const clearTimers = () => { timers.splice(0).forEach(t => { clearTimeout(t); clearInterval(t); }); };
+
+/* ===== THE BEAR: drawn once, reused on every screen; only the mood attribute changes ===== */
+const F = "var(--fur)", C = "var(--cream)", K = "#5a3a2c";
+const BEAR = `<svg viewBox="0 0 200 230" data-mood="happy" aria-hidden="true">
+<ellipse cx="100" cy="178" rx="56" ry="46" fill="${F}"/><ellipse cx="100" cy="184" rx="32" ry="30" fill="${C}"/>
+<ellipse cx="62" cy="215" rx="20" ry="12" fill="${F}"/><ellipse cx="138" cy="215" rx="20" ry="12" fill="${F}"/>
+<ellipse cx="46" cy="170" rx="13" ry="25" fill="${F}" transform="rotate(18 46 170)"/><ellipse cx="154" cy="170" rx="13" ry="25" fill="${F}" transform="rotate(-18 154 170)"/>
+<g class="ih"><path d="M100 204c-30-18-32-42-14-44 8 0 12 6 14 10 2-4 6-10 14-10 18 2 16 26-14 44z" fill="#ff6f9f"/></g>
+<g class="if"><path d="M100 206v-32" stroke="#6fae6a" stroke-width="4"/><g fill="#ff9bc0"><circle cx="100" cy="158" r="8"/><circle cx="110" cy="166" r="8"/><circle cx="106" cy="177" r="8"/><circle cx="94" cy="177" r="8"/><circle cx="90" cy="166" r="8"/></g><circle cx="100" cy="168" r="6" fill="#ffd54f"/></g>
+<g class="hand" fill="${F}"><circle cx="76" cy="182" r="10"/><circle cx="124" cy="182" r="10"/></g>
+<g class="head">
+<g class="ear el"><circle cx="46" cy="42" r="27" fill="${F}"/><circle cx="46" cy="44" r="14" fill="#ffb8d0"/></g>
+<g class="ear er"><circle cx="154" cy="42" r="27" fill="${F}"/><circle cx="154" cy="44" r="14" fill="#ffb8d0"/></g>
+<ellipse cx="100" cy="95" rx="70" ry="62" fill="${F}"/><ellipse cx="100" cy="114" rx="28" ry="21" fill="${C}"/>
+<g class="bl" opacity=".55" fill="#ff7fa6"><circle cx="58" cy="112" r="10"/><circle cx="142" cy="112" r="10"/></g>
+<g class="eo"><g class="blink"><circle cx="72" cy="88" r="7" fill="${K}"/><circle cx="128" cy="88" r="7" fill="${K}"/><circle cx="74" cy="85.5" r="2.2" fill="#fff"/><circle cx="130" cy="85.5" r="2.2" fill="#fff"/></g></g>
+<g class="ea" fill="none" stroke="${K}" stroke-width="4.5" stroke-linecap="round"><path d="M62 92q10-16 20 0M118 92q10-16 20 0"/></g>
+<g class="ep"><circle cx="72" cy="90" r="13" fill="${K}"/><circle cx="128" cy="90" r="13" fill="${K}"/><circle cx="67" cy="85" r="5" fill="#fff"/><circle cx="123" cy="85" r="5" fill="#fff"/><circle cx="77" cy="95" r="2.6" fill="#fff"/><circle cx="133" cy="95" r="2.6" fill="#fff"/></g>
+<g class="bs" stroke="${K}" stroke-width="3.5" stroke-linecap="round"><path d="M58 76l24-8M142 76l-24-8"/></g>
+<g class="bc" stroke="${K}" stroke-width="3.5" stroke-linecap="round"><path d="M58 70l24-4M118 76l24 4"/></g>
+<ellipse cx="100" cy="105" rx="9" ry="6.5" fill="#7a4a32"/>
+<g fill="none" stroke="${K}" stroke-width="3.5" stroke-linecap="round"><path class="m m-h" d="M86 122q14 12 28 0"/><path class="m m-c" d="M88 126q6-6 12 0t12 0"/><path class="m m-s" d="M88 130q12-10 24 0"/><path class="m m-u" d="M84 132q16-18 32 0"/><path class="m m-p" d="M92 129q8-6 16 0"/></g>
+<path class="m m-o" d="M84 118q16 26 32 0z" fill="#c0506f"/>
+<g class="tears" fill="#8fd3ff"><path d="M70 100q-7 11 0 15q7-4 0-15z"/><path d="M130 100q-7 11 0 15q7-4 0-15z"/></g>
+</g>
+<text class="mh" x="150" y="30" font-size="20" fill="#ff6f9f">♥</text>
+</svg>`;
+function mountBears() { $$(".bear").forEach(b => { b.innerHTML = BEAR; }); }
+const setBear = (id, mood, hold) => { const s = $(id + " svg"); s.dataset.mood = mood; if (hold !== undefined) hold ? s.dataset.hold = hold : delete s.dataset.hold; };
+const holds = { "#b-invite": "flower", "#b-party": "flower", "#b-letter": "heart" };
+const moods = { "#b-load": "happy", "#b-welcome": "happy", "#b-invite": "happy", "#b-party": "joy", "#b-env": "love", "#b-letter": "love" };
+function resetBears() { Object.keys(moods).forEach(id => { setBear(id, moods[id], holds[id] || ""); $(id).style.setProperty("--s", 1); }); }
+
+/* ===== Screens ===== */
+function show(id) { $$(".screen").forEach(s => s.classList.remove("on")); $(id).classList.add("on"); window.scrollTo(0, 0); }
+
+/* ===== Effects: hearts, click hearts, confetti ===== */
+function floatItem(sym, size, dur, left) {
+  const e = document.createElement("span"); e.className = "fl"; e.textContent = sym;
+  e.style.cssText = `left:${left ?? Math.random() * 100}%;font-size:${size}px;animation-duration:${dur}s`;
+  fx.appendChild(e); e.addEventListener("animationend", () => e.remove());
+}
+setInterval(() => floatItem(["💗", "💕", "✨", "🌸"][Math.random() * 4 | 0], 14 + Math.random() * 16, 9 + Math.random() * 6), 1800);
+function burst(x, y) {
+  for (let i = 0; i < 4; i++) {
+    const e = document.createElement("span"); e.className = "pop"; e.textContent = "💗";
+    e.style.cssText = `left:${x}px;top:${y}px;--x:${(i - 1.5) * 24}px`; document.body.appendChild(e); setTimeout(() => e.remove(), 800);
+  }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const r = b.getBoundingClientRect(); burst(e.clientX || r.left + r.width / 2, e.clientY || r.top);
+});
+function confetti(n = 90) {
+  const cols = ["#ff8fb3", "#ffc8dd", "#ffd54f", "#ffd9c0", "#fff", "#c98f66"];
+  for (let i = 0; i < n; i++) {
+    const e = document.createElement("i"); e.className = "cf";
+    e.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % 6]};--x:${(Math.random() - .5) * 200}px;animation-duration:${2.5 + Math.random() * 2.5}s;animation-delay:${Math.random()}s;border-radius:${i % 2 ? "50%" : "2px"}`;
+    fx.appendChild(e); e.addEventListener("animationend", () => e.remove());
+  }
+}
+
+/* ===== Music: original music-box lullaby generated with Web Audio (starts only after a tap) ===== */
+let ac, master, tick, step = 0;
+const chords = [[261.6, 329.6, 392, 523.3], [220, 261.6, 329.6, 440], [174.6, 220, 261.6, 349.2], [196, 246.9, 293.7, 392]];
+const pat = [0, 1, 2, 3, 2, 1, 3, 2];
+function note(f) {
+  const t = ac.currentTime;
+  [[f, "sine", .5], [f * 2, "triangle", .15]].forEach(([fr, type, v]) => {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = fr;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + 1.6);
+    o.connect(g).connect(master); o.start(t); o.stop(t + 1.7);
+  });
+}
+function playStep() { note(chords[(step >> 3) % 4][pat[step % 8]] * (step % 8 === 0 ? .5 : 1)); step++; }
+$("#music").addEventListener("click", () => {
+  const btn = $("#music"), on = btn.getAttribute("aria-pressed") === "true";
+  if (!on) {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (!master) { master = ac.createGain(); master.gain.value = .12; master.connect(ac.destination); } // gentle volume
+    ac.resume(); playStep(); tick = setInterval(playStep, 480);
+  } else { clearInterval(tick); ac && ac.suspend(); }
+  btn.setAttribute("aria-pressed", String(!on)); btn.classList.toggle("on", !on);
+});
+
+/* ===== Welcome: capture name ===== */
+function submitName() {
+  const v = $("#name").value.trim();
+  if (!v) { $("#hint").textContent = "Please tell me your name so I can make this yours 💗"; const i = $("#name"); i.classList.remove("shake"); void i.offsetWidth; i.classList.add("shake"); i.focus(); return; }
+  state.name = v; $("#hint").textContent = "";
+  $("#inv-title").textContent = `Dear ${state.name},`;
+  show("#s-invite");
+}
+$("#open").addEventListener("click", submitName);
+$("#name").addEventListener("keydown", e => { if (e.key === "Enter") submitName(); });
+
+/* ===== Invitation: NO makes the same bear sadder, YES grows ===== */
+const noLines = n => [
+  `Are you sure, ${n}? 🥺`, "But I prepared something special for us...", "My little bear heart is getting sad...",
+  `Pretty please, ${n}? I’ll share all my honey 🍯`, "I’m making my biggest puppy eyes right now… 🥹", "Bear hugs are included with every YES 🧸",
+  "Psst… the YES button looks so friendly 💗", `${n}, I promise a day full of smiles!`, "Okay, but what if we just try one date? 😌"];
+const noMoods = ["confused", "sad", "upset"];
+$("#no").addEventListener("click", () => {
+  state.no++;
+  const lines = noLines(state.name), i = state.no - 1;
+  $("#bubble").textContent = i < 3 ? lines[i] : lines[3 + (i - 3) % (lines.length - 3)];
+  setBear("#b-invite", i < 3 ? noMoods[i] : "puppy");
+  $("#b-invite").style.setProperty("--s", Math.max(.72, 1 - .05 * state.no)); // bear lowers and shrinks a little
+  $("#yes").style.setProperty("--g", Math.min(1.7, 1 + .12 * state.no));       // YES grows; NO stays fully clickable
+});
+$("#yes").addEventListener("click", () => {
+  show("#s-party"); confetti(120);
+  for (let i = 0; i < 14; i++) later(() => floatItem(["🌸", "✨", "💗", "🌷"][i % 4], 24 + Math.random() * 14, 5 + Math.random() * 3), i * 250);
+  later(() => confetti(60), 1800);
+});
+$("#to-env").addEventListener("click", () => show("#s-env"));
+
+/* ===== Envelope → letter with typewriter ===== */
+const LETTER = n => `To my dearest ${n},\n\nIloveyousoomuch! ❤️\n\nYou just made me the happiest person!\n\nThank you for saying yes. I can’t wait to spend this special time with you, create more beautiful memories, laugh together, and enjoy every moment by your side.\n\nI hope this little surprise made you smile because seeing you happy is already something special to me.\n\nNo matter where we go or what we do, what matters most is spending time with you.\n\nI love you so much, mylove!\n\nForever yours. 💗`;
+function openEnvelope() {
+  const env = $("#env"); if (env.classList.contains("open")) return;
+  env.classList.add("open"); setBear("#b-env", "joy");
+  later(() => { show("#s-letter"); typeLetter(); }, 1700);
+}
+$("#env").addEventListener("click", openEnvelope);
+$("#env").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEnvelope(); } });
+let chars = [], ci = 0;
+function finishLetter() { clearInterval(state.type); $("#typed").textContent = chars.join(""); $("#typed").classList.remove("typing"); $("#skip").classList.add("hidden"); $("#after").classList.remove("hidden"); }
+function typeLetter() {
+  chars = Array.from(LETTER(state.name)); ci = 0; const t = $("#typed"); t.textContent = ""; t.classList.add("typing");
+  state.type = setInterval(() => { t.textContent += chars[ci++]; if (ci >= chars.length) finishLetter(); }, 45);
+  timers.push(state.type);
+}
+$("#skip").addEventListener("click", finishLetter);
+$("#more").addEventListener("click", () => {
+  $("#final").classList.remove("hidden"); $("#more").classList.add("hidden"); setBear("#b-letter", "joy");
+  confetti(50); $("#final").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+/* ===== Date planner ===== */
+$("#save").addEventListener("click", () => {
+  const d = $("#d-date").value, t = $("#d-time").value, p = $("#d-place").value.trim();
+  const dd = d ? new Date(d + "T00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }) : "a day we’ll pick together";
+  const tt = t ? new Date("1970-01-01T" + t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "a time that suits us";
+  const k = $("#ticket"); k.classList.remove("hidden");
+  k.textContent = `🧸 Our date, ${state.name}\n📅 ${dd}\n⏰ ${tt}\n📍 ${p || "somewhere special"}`; k.style.whiteSpace = "pre-line";
+});
+
+/* ===== Replay: reset everything ===== */
+$("#replay").addEventListener("click", () => {
+  clearTimers(); state.no = 0; state.name = ""; fx.querySelectorAll(".cf").forEach(e => e.remove());
+  $("#name").value = ""; $("#hint").textContent = ""; $("#bubble").textContent = ""; $("#yes").style.removeProperty("--g");
+  $("#env").classList.remove("open"); $("#typed").textContent = ""; $("#typed").classList.remove("typing");
+  $("#skip").classList.remove("hidden"); $("#after").classList.add("hidden"); $("#more").classList.remove("hidden"); $("#final").classList.add("hidden");
+  $("#ticket").classList.add("hidden"); $$("#final input").forEach(i => i.value = "");
+  resetBears(); show("#s-welcome");
+});
+
+/* ===== Start: loading screen, then welcome ===== */
+mountBears(); resetBears();
+setTimeout(() => { $("#loading").classList.add("off"); show("#s-welcome"); }, 2000);
+</script>
+</body>
+</html>
